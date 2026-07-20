@@ -1,0 +1,78 @@
+@page "/products"
+
+@inject ProductService Service
+
+<h3>Products</h3>
+
+@if(isLoading)
+{
+    <p>Loading...</p>
+}
+else
+{
+<table class="table">
+
+@foreach(var p in products)
+{
+<tr>
+
+<td>@p.Id</td>
+
+<td>@p.Name</td>
+
+<td>@p.Price</td>
+
+<td>
+
+<button @onclick="()=>Delete(p.Id)">
+Delete
+
+</button>
+
+</td>
+
+</tr>
+}
+
+</table>
+}
+
+<button @onclick="AddProduct">
+Add Product
+
+</button>
+
+@code{
+
+bool isLoading=true;
+
+List<Product> products=new();
+
+protected override async Task OnInitializedAsync()
+{
+    products=
+        await Service.GetProducts();
+
+    isLoading=false;
+}
+
+async Task AddProduct()
+{
+    await Service.Add(new Product
+    {
+        Id=products.Count+1,
+        Name="Phone",
+        Price=500
+    });
+
+    products=await Service.GetProducts();
+}
+
+async Task Delete(int id)
+{
+    await Service.Delete(id);
+
+    products=await Service.GetProducts();
+}
+
+}
